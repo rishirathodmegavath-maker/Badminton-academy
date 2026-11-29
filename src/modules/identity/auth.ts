@@ -74,7 +74,10 @@ function createAuth() {
       },
       encryptOAuthTokens: true,
     },
-    session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 30 },
+    session: {
+      expiresIn: process.env.SPORTOZEN_SESSION_PERSISTENT === "1" ? 365 * 24 * 3600 : 60 * 60 * 12,
+      updateAge: process.env.SPORTOZEN_SESSION_PERSISTENT === "1" ? 24 * 3600 : 60 * 30,
+    },
     plugins: [
       // Better Auth's own two-factor plugin: TOTP only (no SMS, no email OTP, so no provider is
       // needed). Secrets and recovery codes are stored encrypted by the plugin, a challenge allows
@@ -287,7 +290,15 @@ function createAuth() {
       },
     },
     advanced: {
-      useSecureCookies: process.env.NODE_ENV === "production",
+      // Production cookies are Secure (and __Secure- prefixed). The one exception is an explicit local choice: a production build
+      // run on this computer over plain http (scripts/local-production.ps1), where some browsers and tools refuse Secure cookies.
+      // It needs SPORTOZEN_LOCAL_HTTP_COOKIES=1 AND a plain-http loopback address, so a real deployment can never use it.
+      useSecureCookies:
+        process.env.NODE_ENV === "production" &&
+        !(
+          process.env.SPORTOZEN_LOCAL_HTTP_COOKIES === "1" &&
+          /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(env.BETTER_AUTH_URL ?? "")
+        ),
       // Browsers share cookies between ports of one host: two servers on 127.0.0.1 read and overwrite the same
       // "better-auth.session_token", each rejects the other's session, and the person is signed out whenever they switch.
       // SPORTOZEN_COOKIE_PREFIX gives a server its own cookie name. Unset keeps the default name (nothing changes).

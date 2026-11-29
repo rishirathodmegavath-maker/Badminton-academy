@@ -10,7 +10,8 @@ import {
 } from "@/modules/training/application/service";
 import { DomainError } from "@/modules/training/domain/rules";
 import { ZodError } from "zod";
-import { config } from "@/shared/config";
+import { config } from "@/shared/config";
+import { allowedRequestOrigins } from "@/shared/request-origin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 async function handle(
@@ -18,9 +19,10 @@ async function handle(
   context: { params: Promise<{ path?: string[] }> },
 ) {
   try {
+    const allowedOrigins = allowedRequestOrigins(config().BETTER_AUTH_URL);
     if (
       request.method !== "GET" &&
-      request.headers.get("origin") !== new URL(config().BETTER_AUTH_URL).origin
+      !allowedOrigins.includes(request.headers.get("origin") ?? "")
     )
       throw new DomainError("Request origin is not allowed.", 403);
     const actor = await resolveActor(request.headers);

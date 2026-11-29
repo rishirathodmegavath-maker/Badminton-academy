@@ -57,6 +57,54 @@ export default function Builder({
     [list[index], list[index + delta]] = [list[index + delta], list[index]];
     change({ activities: list });
   }
+  function autoBalanceTiming() {
+    if (!d.activities.length) return;
+    const count = d.activities.length;
+    const dur = d.duration || 60;
+    const base = Math.floor(dur / count);
+    const remainder = dur % count;
+    const balanced = d.activities.map((a, i) => ({
+      ...a,
+      minutes: Math.max(1, i === count - 1 ? base + remainder : base),
+    }));
+    change({ activities: balanced });
+  }
+  function addStandardPlan() {
+    const dur = d.duration || 60;
+    const warm = Math.max(10, Math.floor(dur * 0.25));
+    const main = Math.max(20, Math.floor(dur * 0.5));
+    const cool = Math.max(5, dur - warm - main);
+    const standard = [
+      {
+        id: crypto.randomUUID(),
+        drillId: null,
+        drillVersion: null,
+        title: "Warm-up & Footwork Dynamics",
+        minutes: warm,
+        cues: "Quick split-step and court movement",
+        snapshot: null,
+      },
+      {
+        id: crypto.randomUUID(),
+        drillId: null,
+        drillVersion: null,
+        title: "Technical Drills & Controlled Rallies",
+        minutes: main,
+        cues: "Overhead clear, drop-net combination and consistency",
+        snapshot: null,
+      },
+      {
+        id: crypto.randomUUID(),
+        drillId: null,
+        drillVersion: null,
+        title: "Match Play & Cool-down",
+        minutes: cool,
+        cues: "Tactical positioning and recovery",
+        snapshot: null,
+      },
+    ];
+    change({ activities: standard });
+  }
   return (
     <aside className="builder">
       <div className="builder-title">
@@ -216,6 +264,14 @@ export default function Builder({
             >
               Use {minutes} min
             </button>
+            {" · "}
+            <button
+              type="button"
+              className="text-button"
+              onClick={autoBalanceTiming}
+            >
+              Auto-balance to {d.duration} min
+            </button>
           </div>
         )}
         <div className="activity-list">
@@ -298,12 +354,23 @@ export default function Builder({
             <ClipboardList size={30} />
             <h3>A little structure goes a long way.</h3>
             <p>
-              Add drills from the library, then fine-tune the order and timing.
+              Add drills from the library, or start with a balanced 1-click plan.
             </p>
-            <button className="text-button" onClick={onLibrary}>
-              Explore drills
-              <ChevronRight size={14} />
-            </button>
+            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap", marginTop: "0.5rem" }}>
+              <button className="text-button" onClick={onLibrary}>
+                Explore drills
+                <ChevronRight size={14} />
+              </button>
+              <button
+                type="button"
+                className="button primary"
+                style={{ padding: "0.35rem 0.75rem", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
+                onClick={addStandardPlan}
+              >
+                <Plus size={14} />
+                Quick standard plan (60 min)
+              </button>
+            </div>
           </div>
         )}
         <button

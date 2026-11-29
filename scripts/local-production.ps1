@@ -45,6 +45,7 @@ $env:BETTER_AUTH_SECRET = $authSecret
 $env:BETTER_AUTH_URL = "http://127.0.0.1:$Port"
 # Browsers share cookies between ports of one host; a name per port keeps two local servers from signing each other out.
 $env:SPORTOZEN_COOKIE_PREFIX = "sz-bd-$Port"
+$env:SPORTOZEN_LOCAL_HTTP_COOKIES = '1'  # plain-http loopback only; see src/modules/identity/auth.ts
 npx tsx scripts/migrate.ts
 if ($LASTEXITCODE -ne 0) { throw 'Migration failed.' }
 if ($Seed) {
